@@ -32,7 +32,7 @@ Remove `console=serial0,115200` from `/boot/firmware/cmdline.txt`.
 
 ## Overlay
 
-The overlay `driver/mark1-faceplate-overlay.dts` adds a child node to `&uart0` with `compatible = "mycroft,mark1-faceplate"`, `current-speed = <9600>` and an active-low `reset-gpios` on GPIO22. It also sets a pull-up on GPIO22. The overlay also declares the sound card of [audio.md](audio.md). While the driver is bound it holds GPIO22, so avrdude cannot flash the Arduino; unbind or unload the driver first. When the driver binds, the kernel does not make `/dev/ttyAMA0`. The driver owns the UART.
+The overlay `driver/mark1-faceplate-overlay.dts` adds a child node to `&uart0` with `compatible = "mycroft,mark1-faceplate"`, `current-speed = <9600>` and an active-low `reset-gpios` on GPIO22. It also sets a pull-up on GPIO22. The overlay also declares the sound card of [audio.md](audio.md). While the driver is bound it holds GPIO22, so avrdude cannot flash the Arduino; unbind or unload the driver first. The overlay gives the UART to the driver, so the kernel does not make `/dev/ttyAMA0`. An unbind does not bring the port back. To get the port back, remove the overlay and reboot.
 
 ---
 [← Prev](firmware.md) · [Home](index.md) · [Next →](audio.md)

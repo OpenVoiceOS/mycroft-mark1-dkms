@@ -64,7 +64,7 @@ The default setting `"backend": "auto"` of the plugin selects the driver when a 
 
 ## The driver and a serial-port program
 
-The driver owns the UART. When it binds, the kernel does not make `/dev/ttyAMA0`.
+The driver owns the UART. With the overlay `mark1-faceplate`, the kernel does not make `/dev/ttyAMA0`.
 
 - A script that opens `/dev/ttyAMA0` finds no serial port.
 - The plugin with `"backend": "serial"` cannot open the port, and it does not load.

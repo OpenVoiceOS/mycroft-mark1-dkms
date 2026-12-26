@@ -120,7 +120,8 @@ same("install.md", "root steps", sorted(ticks(r[0])[0] for r in table("install.m
      sorted(re.findall(r"^\t(\w+)\)", rootsh, re.M)))
 for path in ["/etc/asound.conf", "/etc/asound.conf.mark1-orig", "/etc/modprobe.d/mark1-faceplate.conf",
              "/usr/local/sbin/mark1-faceplate", "/usr/local/sbin/mark1-audio",
-             "/etc/udev/rules.d/91-mark1-audio.rules"]:
+             "/etc/udev/rules.d/91-mark1-audio.rules",
+             "/etc/systemd/system/mark1-stage@ready.service.d"]:
     has("install.md", f"documents {path}", inst, path)
     has("install.md", f"uninstall.sh deletes or restores {path}", uninstall, path)
 has("install.md", "install.sh runs uninstall.sh --keep-config", install, "sh ./uninstall.sh --keep-config")

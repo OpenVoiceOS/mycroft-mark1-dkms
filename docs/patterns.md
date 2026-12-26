@@ -52,7 +52,7 @@ The stock firmware applies its own brightness on top, 30 of 255 at start.
 | `blink`, `narrow`, `widen` with side `l`, `r` or `b` | a firmware animation | `solid` |
 | `look`, `unlook` with side `l`, `r`, `u`, `d` or `c` | a firmware animation | `solid` |
 | `fill N`, N 0 to 23 | pixels 0 to N lit, the others dark; 23 opens the eyes | `off` |
-| `volume N`, N 0 to 11 | pixels 0 to N of each eye lit for 3 s | `off` |
+| `volume N`, N 0 to 11 | pixels 0 to N of each eye lit, the others dark. If the firmware eyes are open, as after `blink`, `widen`, `unlook` or `fill 23`, the firmware lights all pixels again after 3 s. If not, as after a pattern that the driver renders, the ring stays | `off` |
 | `spin`, `spin MS` | the firmware spin, without end or for MS ms (1 to 600000) and then dark | `off` |
 
 For `blink`, `narrow` and `widen`, the side is `b` when you do not give it. Give `look` and `unlook` a side. Without one the driver sends `b`, and the stock firmware has no direction for `b` in these two commands.
@@ -159,7 +159,7 @@ The driver checks that the firmware answers. On the thalovant quiet line it send
 | `boot_mouth` | random | with `boot_animation`: `random`, `think` or a name from `mouth_anims` |
 | `boot_seed` | 0 | the seed of the boot mouth; 0 picks one at random |
 | `reset_on_hang` | 1 | pulse the Arduino RESET (GPIO22) when the firmware does not answer |
-| `watch_s` | 0 | thalovant 1.6 or later: the face sleeps after this many seconds without a command; 0 never |
+| `watch_s` | 0 | thalovant 1.6 or later: the face sleeps after this many seconds without a command; 0 never. The `system.ping` that the driver sends every 10 s is a command. So with a value above 10, the face sleeps only after the driver stops sending, for example after a Pi crash or a shutdown |
 
 ---
 [← Prev](install.md) · [Home](index.md) · [Next →](animations.md)

@@ -29,10 +29,10 @@ The file names and line numbers in this page are from [MycroftAI/enclosure-mark1
 | `eyes.spin`, `eyes.spin=MS` | spin forever, or for MS ms | `EyesProcessor.cpp:50-51, 85` |
 | `eyes.on`, `eyes.off`, `eyes.reset` | | `EyesProcessor.cpp:52-55, 73` |
 | `eyes.blink=S`, `narrow`, `widen`, `look`, `unlook` | S in `l r b u d c` | `EyesProcessor.cpp:75-118` |
-| `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:20-37` |
-| `mouth.text=STR` | scrolls text | `MouthProcessor.cpp:38-40` |
+| `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:27-36` |
+| `mouth.text=STR` | scrolls long text, centres short text | `MouthProcessor.cpp:37-39`, `MycroftMouth.cpp:360-367` |
 | `mouth.icon=...` | 2-colour image, split with `$` when long | `lib/MycroftMouth/MycroftMouth.cpp:179-325` |
-| `mouth.viseme=N` | mouth shape 0-6 | `MouthProcessor.cpp:44-46` |
+| `mouth.viseme=N` | mouth shape 0-6 | `MouthProcessor.cpp:43-45` |
 | `system.version` | replies `Mycroft Mark 1 v1.4.2` | `lib/ArduinoProcessor/ArduinoProcessor.cpp:37-38` |
 | `system.reset`, `mute`, `unmute`, `blink=N` | | `ArduinoProcessor.cpp:29-36` |
 

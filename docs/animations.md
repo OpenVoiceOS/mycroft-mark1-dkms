@@ -50,7 +50,7 @@ The driver sends a picture only when it differs from the picture on the mouth. I
 | `game_of_life` | Conway's game of life; random cells again when the board dies, stops or blinks for 5 frames |
 | `langtons_ant` | Langton's ant on a torus from a random start |
 | `langtons_oscillator`, `langtons_trail` | two ants in the centre; `langtons_trail` has one reversed ant |
-| `elementary_automaton` | the Wolfram rule in `mouth_anim_rule` (0 to 255, default 90); each row enters at the bottom |
+| `elementary_automaton` | the Wolfram rule in `mouth_anim_rule` (0 to 255); each row enters at the bottom. The rule is 90 at probe, and the boot mouth `random` replaces it with a rule from the list in [Boot mouth](#boot-mouth) |
 
 `mouth_anim_period_ms` sets the time between frames: 0 selects the default of the animation in the table below, and 40 to 5000 sets the same period for all. The driver uses the longer of this period and the time the link needs for one frame.
 
@@ -62,9 +62,11 @@ On the stock firmware one frame is two lines of 33 and 59 bytes. The echo of eac
 
 `img/plot_mouth_rate.py` makes this figure from `img/mouth-rate.csv`. `tools/measure-mouth.sh` writes that file from the `stats` counters. The measurements are from a Mark 1 with firmware 1.4.2. "Frames/s" counts only frames that changed the picture.
 
+The script also reads `mouth_frame` 20 times, 0.2 s apart, at the 40 ms period. It counts the different pictures, so 20 is the maximum.
+
 The `game_of_life` row was measured with a restart of the board after 20 still frames. The driver restarts it after 5.
 
-| Animation | Default period (ms) | Frames/s, 40 ms | Different pictures in 4 s | Frames/s, default | Eye frames/s, default | Bad echoes |
+| Animation | Default period (ms) | Frames/s, 40 ms | Different pictures in 20 samples, 40 ms | Frames/s, default | Eye frames/s, default | Bad echoes |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `hscroll` | 150 | 7.09 | 20 | 4.73 | 4.36 | 0 |
 | `vscroll` | 250 | 7.09 | 8 | 3.86 | 5.72 | 0 |
@@ -86,7 +88,7 @@ The thalovant firmware at 19200 baud with quiet answers takes the frame as one l
 
 ## Boot mouth
 
-With `boot_animation=1` (the default) the driver starts a mouth animation at probe, before userspace. The parameter `boot_mouth` selects it:
+With `boot_animation=1` (the default) the driver starts a mouth animation at probe. It runs until a write stops it, as [Animations](#animations) tells, or until the stage `ready` resets the mouth. [faces.md](faces.md) gives the condition for that stage. The parameter `boot_mouth` selects the animation:
 
 - `random` (default): `game_of_life`, `elementary_automaton` with a rule from 30, 45, 73, 90, 105, 110, 150 and 182, or `langtons_ant`.
 - `think`: the firmware `mouth.think`.

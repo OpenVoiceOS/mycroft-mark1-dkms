@@ -25,7 +25,7 @@ The attribute `stage` takes `local-fs`, `sysinit`, `basic`, `network-online`, `m
 
 A stage changes the face only while the eye pattern is `breathe` or `progress`. When a program sets another pattern, the stages do not change the face. The driver checks the eye pattern only: `ready` resets the mouth while the pattern is `breathe` or `progress`.
 
-With `boot_animation=0` the face stays dark at probe, and the stages do not draw.
+With `boot_animation=0` the driver draws nothing at probe, and the stages do not draw. The eyes keep what the firmware shows. After power-on the firmware spins them. After a normal reboot they stay dark, because the shutdown hook blanks them.
 
 ## Units
 

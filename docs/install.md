@@ -67,12 +67,13 @@ DKMS builds the modules again for a new kernel. It needs the headers of that ker
 - `/usr/local/sbin/mark1-faceplate` and `/usr/local/sbin/mark1-audio`.
 - `/etc/udev/rules.d/91-mark1-audio.rules`.
 - The units `mark1-faceplate-*.service`.
+- The drop-in directory `/etc/systemd/system/mark1-stage@ready.service.d`.
 
 ## A Mark 1 that ovos-installer set up
 
 The Mark 1 setup of `ovos-installer` uses the serial port `/dev/ttyAMA0` and the stock codec driver. This driver owns the serial port, so the two setups do not work together.
 
-- Disable the user unit of the installer: `systemctl --user disable mark1.service`. The unit writes to `/dev/ttyAMA0` and sets mixer controls on the card `sndrpiproto`.
+- Disable the user unit of the installer: `systemctl --user disable mark1.service`. The unit writes to `/dev/ttyAMA0` and sets mixer controls on the card `sndrpiproto`. Its `ConditionPathExists=/dev/ttyAMA0` stops it while this overlay is active, so it has no use with this driver.
 - Do not run the Mark 1 setup of the installer on a system with this driver. It adds `dtoverlay=proto-codec` to `config.txt`, and it stops because `/dev/ttyAMA0` does not exist.
 
 ## Root steps
