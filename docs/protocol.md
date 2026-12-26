@@ -1,15 +1,15 @@
 # Serial protocol
 <!-- agent-hint
 covers: the serial protocol of the stock firmware and the cost of each command on the link
-source: driver/mark1-faceplate.c (mk1_send, mk1_flush_frame); MycroftAI/enclosure-mark1 at 8f4dd29
+source: driver/mark1-faceplate.c (mk1_send, mk1_flush_frame, fw_stock); MycroftAI/enclosure-mark1 at 8f4dd29
 generated: no
-verify: grep -q 'ECHO_EXTRA	10' driver/mark1-faceplate.c && grep -q 'SET_ONE_MS	2' driver/mark1-faceplate.c
+verify: python3 docs/check_examples.py
 see: firmware.md
 -->
 
-The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands and the time that each one takes on the link.
+The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands of the stock firmware and how to calculate the time that each one takes on the link.
 
-Source: MycroftAI/enclosure-mark1 at commit 8f4dd29 (firmware 1.4.2).
+The file names and line numbers in this page are from [MycroftAI/enclosure-mark1](https://github.com/MycroftAI/enclosure-mark1) at commit 8f4dd29 (firmware 1.4.2).
 
 ## Line format
 
@@ -17,7 +17,7 @@ Source: MycroftAI/enclosure-mark1 at commit 8f4dd29 (firmware 1.4.2).
 - One command per line, `class.command[=param]`, ended by `\n` (`src/enclosure.ino:212-219`).
 - The firmware echoes each command as `Command: <cmd>\r\n` (`src/enclosure.ino:221-222`).
 - The firmware reads one command, then runs animations until the next byte comes (`src/enclosure.ino:238`).
-- The serial RX buffer holds 64 bytes (`lib/MycroftMouth/MycroftMouth.cpp:182`).
+- The serial RX buffer holds 64 bytes (`lib/MycroftMouth/MycroftMouth.cpp:184`).
 
 ## Commands to the faceplate
 
@@ -26,15 +26,17 @@ Source: MycroftAI/enclosure-mark1 at commit 8f4dd29 (firmware 1.4.2).
 | `eyes.color=N` | N = 0xRRGGBB as a decimal number; all pixels, also the animation colour | `lib/EyesProcessor/EyesProcessor.cpp:38-40` |
 | `eyes.set=I,N` | pixel I (0-23) to colour N; stops animations | `EyesProcessor.cpp:56-72`, `lib/MycroftEyes/MycroftEyes.cpp:68-76` |
 | `eyes.fill=N`, `eyes.level=N`, `eyes.volume=N` | fill, brightness, volume ring | `EyesProcessor.cpp:41-49` |
-| `eyes.spin`, `eyes.spin=MS` | spin forever, or for MS ms | `EyesProcessor.cpp:50-51, 85` |
+| `eyes.spin`, `eyes.spin=MS` | spin while the mouth is reset, or for MS ms (at most 32767) and then dark | `EyesProcessor.cpp:50-51, 85`, `src/enclosure.ino:269-271`, `lib/MycroftEyes/MycroftEyes.h:43` |
 | `eyes.on`, `eyes.off`, `eyes.reset` | | `EyesProcessor.cpp:52-55, 73` |
 | `eyes.blink=S`, `narrow`, `widen`, `look`, `unlook` | S in `l r b u d c` | `EyesProcessor.cpp:75-118` |
-| `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:20-37` |
-| `mouth.text=STR` | scrolls text | `MouthProcessor.cpp:38-40` |
+| `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:27-36` |
+| `mouth.text=STR` | scrolls long text, centres short text | `MouthProcessor.cpp:37-39`, `MycroftMouth.cpp:360-367` |
 | `mouth.icon=...` | 2-colour image, split with `$` when long | `lib/MycroftMouth/MycroftMouth.cpp:179-325` |
-| `mouth.viseme=N` | mouth shape 0-6 | `MouthProcessor.cpp:44-46` |
+| `mouth.viseme=N` | mouth shape 0-6 | `MouthProcessor.cpp:43-45` |
 | `system.version` | replies `Mycroft Mark 1 v1.4.2` | `lib/ArduinoProcessor/ArduinoProcessor.cpp:37-38` |
 | `system.reset`, `mute`, `unmute`, `blink=N` | | `ArduinoProcessor.cpp:29-36` |
+| `weather.display=T,IMAGE` | temperature T with an icon | `lib/WeatherProcessor/WeatherProcessor.cpp:27` |
+| `test.begin` | starts the hardware test, which waits for the knob | `lib/HardwareTestProcessor/HardwareTestProcessor.cpp:30`, `lib/HardwareTester/HardwareTester.cpp:94-115` |
 
 `mouth.smile` is in `protocols.txt:29` but the firmware does not implement it (`MouthProcessor.cpp` has no `smile` case). The bare `version` command of `protocols.txt` matches no processor; the host sends `system.version`.
 
@@ -47,8 +49,9 @@ Pixels 0-11 are one eye and 12-23 the other (`MycroftEyes.cpp:102-121`). The fir
 | `Mycroft Mark 1 v1.4.2 - Connected` | firmware start | `src/enclosure.ino:81` |
 | `mycroft.stop` | short click of the button, at release | `src/enclosure.ino:198-205` |
 | `volume.up`, `volume.down` | encoder step | `src/enclosure.ino:92-97` |
-| `update` and a number | brightness change | `MycroftEyes.cpp:170-175` |
-| `unit.reboot`, `unit.shutdown`, `unit.setwifi`, `unit.factory-reset`, `unit.enable-ssh`, ... | menu items | `protocols.txt:55-66` |
+| `update`, then a number on its own line | brightness change | `MycroftEyes.cpp:170-175` |
+| `unit.reboot`, `unit.setwifi`, `unit.shutdown`, `mycroft.mark1.demo`, `unit.enable-ssh`, `unit.disable-ssh`, `unit.factory-reset` | menu items | `lib/MycroftMenu/MycroftMenu.cpp:145-204` |
+| `system.test.begin`, `mic.test`, `system.test.end` | hardware test | `lib/HardwareTester/HardwareTester.cpp:97-114` |
 
 ## Link budget
 
@@ -59,7 +62,7 @@ At 9600 baud 8N1 the link carries 960 bytes each second in each direction. The e
 | `eyes.color=16711680` | 19 | 31 ms + 45 ms | 13 each second |
 | `eyes.set=23,16711680` | 20 | 32 ms + 2 ms | 29 each second |
 
-A frame of 24 different pixels takes 0.8 s. The driver sends at most one frame time (100 ms) of commands each frame and sends the rest in the next frames.
+A frame of 24 different pixels takes about 0.8 s. In each frame the driver fills the link for at most one frame time (100 ms). A moving pattern sends the rest in the next frames. The pattern `level` has one frame for each write, see [patterns.md](patterns.md).
 
 ---
 [← Prev](faces.md) · [Home](index.md) · [Next →](firmware.md)
