@@ -1,30 +1,48 @@
 # AGENTS.md
 
-Linux drivers for the Mycroft Mark 1: the faceplate (Arduino on the Pi 3 PL011 UART) and the WM8731 sound card. The kernel does all of the hardware setup and draws every face. The only userspace is `systemd/mark1-stage@.service` and `systemd/mark1-stage-ready.service`, which write the boot stage name to the `stage` attribute: add no other unit or script.
+Linux drivers for the Mycroft Mark 1: the faceplate (an Arduino on the PL011 UART of the Raspberry Pi) and the WM8731 sound card. DKMS package `mark1-faceplate`. The drivers set up the hardware in the kernel and draw the boot and shutdown faces.
 
 ## Map
 
-- `driver/mark1-faceplate.c`: the faceplate driver (MIT OR GPL-2.0-only).
-- `driver/mark1-audio.c`: the codec driver, with fixed routing, a digital capture gain and capture filters (MIT OR GPL-2.0-only).
-- `alsa/mark1-audio.conf`: the shared default PCM of the card (dmix, dsnoop).
-- `driver/mark1-dsp.h`: the fixed-point filters; `driver/mark1-dsp-coeffs.h` is written by `tools/gen_dsp.py`. Test: `cc -O2 -o /tmp/t tests/test_dsp.c -lm && /tmp/t`.
-- `driver/mouth-icons.h`, `driver/mouth-anims.h`: ported from ovos-mark1-utils, Apache-2.0. Keep ported code in these files.
-- `driver/mark1-faceplate-overlay.dts`, `driver/99-mark1-faceplate.rules`, `driver/install.sh`, `driver/uninstall.sh`.
-- `tools/check-audio.sh`: plays a tone and prints the record RMS with the mic on and muted.
-- `tools/measure-mouth.sh`: writes `docs/img/mouth-rate.csv` on the device.
-- `mark1-root.sh`: each step that needs root.
-- `docs/`: start at `docs/index.md`.
+| Path | Contents |
+| :--- | :--- |
+| `driver/mark1-faceplate.c` | the faceplate serdev driver (MIT OR GPL-2.0-only) |
+| `driver/mark1-audio.c` | the codec and card driver: fixed routing, capture gain and filters (MIT OR GPL-2.0-only) |
+| `driver/mark1-dsp.h`, `driver/mark1-dsp-coeffs.h` | the fixed-point filters and their coefficients |
+| `driver/mouth-icons.h`, `driver/mouth-anims.h` | ports from ovos-mark1-utils (Apache-2.0) |
+| `driver/mark1-faceplate-overlay.dts` | the device tree overlay |
+| `driver/install.sh`, `driver/uninstall.sh`, `mark1-root.sh` | install, removal and the root steps |
+| `driver/99-mark1-faceplate.rules` | group `gpio` write access to the attributes |
+| `alsa/mark1-audio.conf` | the shared default PCM of the card |
+| `systemd/` | the two boot stage units |
+| `tools/gen_dsp.py` | writes the coefficients |
+| `tools/check-audio.sh`, `tools/check-filters.sh` | record on the device and print levels |
+| `tools/ab-stock-audio.sh`, `tools/ab-our-audio.sh` | switch between the stock codec driver and `mark1-audio` |
+| `tools/measure-mouth.sh`, `tools/check_mouth_table.py` | measure the mouth frame rates and check their table |
+| `docs/` | start at `docs/index.md` |
 
 ## Build and test
 
-- Build on the Pi as a normal user: `make -C driver`. The build uses `W=1` and must have zero warnings.
-- Install and load a build: as root, `sh mark1-root.sh reload`.
-- Test as a user in group `gpio` through `/sys/bus/serial/drivers/mark1-faceplate/serial0-0/`. Read `stats` for objective checks: `bad_echoes` must stay 0.
-- Do not drive GPIO22 with `gpioset`: it holds the Arduino in reset. Use the `reset` attribute, or `pinctrl set 22 ip pu`.
+`.github/workflows/build.yml` runs these steps on each pull request to `dev`, on arm64 Debian 13:
+
+```bash
+KDIR=$(ls -d /usr/src/linux-headers-*-arm64 | sort -V | tail -1)
+make -C "$KDIR" M=$PWD/driver W=1 modules
+for f in driver/*-overlay.dts; do dtc -@ -q -I dts -O dtb -o /dev/null "$f"; done
+for f in $(git ls-files '*.sh'); do sh -n "$f"; done
+cc -O2 -o test_dsp tests/test_dsp.c -lm && ./test_dsp
+```
+
+- A compiler warning fails the build.
+- On a Mark 1, build with `make -C driver`. Load a build with `sudo sh mark1-root.sh reload`.
+- Check the documents: `python3 docs/check_examples.py`.
+- `.github/workflows/conventional-label.yaml` labels a pull request from its conventional title.
 
 ## Rules
 
-- The drivers and units depend on the OS only. Do not make a boot step wait for OVOS.
-- The attribute names and meanings are an API for ovos-PHAL-plugin-mk1, an optional user. Do not change them without a change in the plugin.
-- Every number in `docs/` comes from the code or from `docs/img/mouth-rate.csv`.
-- Lint the docs: `python3 ~/AgentWorkspaces/shared/skills/ste-writing/scripts/ste_lint.py --nav README.md docs/*.md` (SLOP 0).
+- The drivers and units depend on the OS only. Do not make a boot step wait for OVOS. Add no other boot unit.
+- The attribute names and meanings are an API for ovos-PHAL-plugin-mk1. Do not change them without a change in the plugin.
+- Do not edit `driver/mark1-dsp-coeffs.h`. Run `python3 tools/gen_dsp.py > driver/mark1-dsp-coeffs.h`.
+- Keep ported code in `driver/mouth-icons.h` and `driver/mouth-anims.h`.
+- On the device, do not drive GPIO22 with `gpioset`: it holds the Arduino in reset. Use the `reset` attribute, or `pinctrl set 22 ip pu`.
+- A table in `docs/` that mirrors the code has a comparison in `docs/check_examples.py`.

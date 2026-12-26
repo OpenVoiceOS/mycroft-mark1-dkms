@@ -1,15 +1,15 @@
 # Firmware
 <!-- agent-hint
 covers: which firmware versions the driver detects and what it uses from each
-source: driver/mark1-faceplate.c (mk1_pick_fw, fw_stock, fw_thalovant_*)
+source: driver/mark1-faceplate.c (mk1_pick_fw, fw_stock, fw_thalovant_143, fw_thalovant_15, fw_thalovant_16, mk1_detect, mk1_native); thalovant/thalovant-devices firmware/mark1
 generated: no
-verify: grep -q 'fw_stock = { "mycroft", 0, 63, 45 }' driver/mark1-faceplate.c
+verify: python3 docs/check_examples.py
 see: pins.md
 -->
 
 The driver works with the stock Mycroft firmware and with the thalovant firmware. This page tells how it finds the firmware and which features it uses.
 
-At probe the driver sends `system.version` at 9600 baud and reads the answer `Mycroft Mark 1 v<version>`. The version selects a firmware table. An unknown version, or no answer in 1.5 s, selects the stock table, and the driver writes the version to the kernel log.
+At probe the driver sends `system.version` at 9600 baud and reads the answer `Mycroft Mark 1 v<version>`. The version selects a firmware table. An unknown version, or no answer in 1.5 s, selects the stock table, and the driver writes a warning to the kernel log. With no answer at probe, the driver resets the Arduino one time and asks again, if `reset_on_hang` is set.
 
 | Version | Table | Source |
 | :--- | :--- | :--- |
@@ -20,15 +20,17 @@ At probe the driver sends `system.version` at 9600 baud and reads the answer `My
 
 ## Features
 
+The column "Thalovant" is for version 1.5 and later. Version 1.4.3 has the stock values, plus the knob hold for `mic.mute.toggle`.
+
 | Feature | Stock | Thalovant | Driver use |
 | :--- | :--- | :--- | :--- |
 | Line rate | 9600 | 9600 at start, 19200 on request | switches to 19200 |
 | Answer to each command | echo `Command: <cmd>` | `ok <n>` after `system.echo=0` | quiet answers |
 | Longest line | 63 characters | 95 characters | `mouth_text` limit |
-| Time to change all eye pixels | about 45 ms | about 1 ms | link budget |
+| Time that the driver allows to change all eye pixels | 45 ms | 2 ms | link budget |
 | `eyes.pulse=<rgb>,<ms>` | no | yes | `pulse`, `breathe` |
 | `eyes.flash=<rgb>,<ms>` | no | yes | `strobe` (half the period lit) |
-| `eyes.fade=<ms>` | no | 1.6 | `solid` colour changes fade over `pattern_period_ms` / 10, at most 2000 ms |
+| `eyes.fade=<ms>` | no | 1.6 | a `solid` colour change fades over `pattern_period_ms` / 10, at most 2000 ms |
 | `mouth.level=1..16` | no | yes | follows `pattern_brightness` |
 | `mouth.lips`, `mouth.speed` | no | 1.6 | `mouth_lips`, `mouth_speed` |
 | `system.watch=<s>` | no | 1.6 | `watch_s` module parameter |
@@ -36,7 +38,7 @@ At probe the driver sends `system.version` at 9600 baud and reads the answer `My
 
 ## Keepalive
 
-The thalovant firmware goes back to 9600 baud with the echo after 15 s without a command that it knows. The driver sends `system.ping` every 10 s. After two pings without an answer, it detects the firmware again and sends the current pattern again.
+The thalovant firmware goes back to 9600 baud with the echo after 15 s without a command that it knows. On this quiet line the driver sends `system.ping` every 10 s. After two pings without an answer, it resets the Arduino if `reset_on_hang` is set, detects the firmware again and sends the pattern again.
 
 When the driver unbinds or the system stops, it sends `system.echo=1` and `system.baud=9600`, so that other programs find the stock line settings at once.
 

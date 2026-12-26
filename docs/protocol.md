@@ -1,15 +1,15 @@
 # Serial protocol
 <!-- agent-hint
 covers: the serial protocol of the stock firmware and the cost of each command on the link
-source: driver/mark1-faceplate.c (mk1_send, mk1_flush_frame); MycroftAI/enclosure-mark1 at 8f4dd29
+source: driver/mark1-faceplate.c (mk1_send, mk1_flush_frame, fw_stock); MycroftAI/enclosure-mark1 at 8f4dd29
 generated: no
-verify: grep -q 'ECHO_EXTRA	10' driver/mark1-faceplate.c && grep -q 'SET_ONE_MS	2' driver/mark1-faceplate.c
+verify: python3 docs/check_examples.py
 see: firmware.md
 -->
 
-The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands and the time that each one takes on the link.
+The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands of the stock firmware and the time that each one takes on the link.
 
-Source: MycroftAI/enclosure-mark1 at commit 8f4dd29 (firmware 1.4.2).
+The file names and line numbers in this page are from [MycroftAI/enclosure-mark1](https://github.com/MycroftAI/enclosure-mark1) at commit 8f4dd29 (firmware 1.4.2).
 
 ## Line format
 
@@ -17,7 +17,7 @@ Source: MycroftAI/enclosure-mark1 at commit 8f4dd29 (firmware 1.4.2).
 - One command per line, `class.command[=param]`, ended by `\n` (`src/enclosure.ino:212-219`).
 - The firmware echoes each command as `Command: <cmd>\r\n` (`src/enclosure.ino:221-222`).
 - The firmware reads one command, then runs animations until the next byte comes (`src/enclosure.ino:238`).
-- The serial RX buffer holds 64 bytes (`lib/MycroftMouth/MycroftMouth.cpp:182`).
+- The serial RX buffer holds 64 bytes (`lib/MycroftMouth/MycroftMouth.cpp:184`).
 
 ## Commands to the faceplate
 
@@ -47,8 +47,8 @@ Pixels 0-11 are one eye and 12-23 the other (`MycroftEyes.cpp:102-121`). The fir
 | `Mycroft Mark 1 v1.4.2 - Connected` | firmware start | `src/enclosure.ino:81` |
 | `mycroft.stop` | short click of the button, at release | `src/enclosure.ino:198-205` |
 | `volume.up`, `volume.down` | encoder step | `src/enclosure.ino:92-97` |
-| `update` and a number | brightness change | `MycroftEyes.cpp:170-175` |
-| `unit.reboot`, `unit.shutdown`, `unit.setwifi`, `unit.factory-reset`, `unit.enable-ssh`, ... | menu items | `protocols.txt:55-66` |
+| `update`, then a number on its own line | brightness change | `MycroftEyes.cpp:170-175` |
+| `unit.reboot`, `unit.setwifi`, `unit.shutdown`, `mycroft.mark1.demo`, `unit.enable-ssh`, `unit.disable-ssh`, `unit.factory-reset` | menu items | `lib/MycroftMenu/MycroftMenu.cpp:145-204` |
 
 ## Link budget
 
@@ -59,7 +59,7 @@ At 9600 baud 8N1 the link carries 960 bytes each second in each direction. The e
 | `eyes.color=16711680` | 19 | 31 ms + 45 ms | 13 each second |
 | `eyes.set=23,16711680` | 20 | 32 ms + 2 ms | 29 each second |
 
-A frame of 24 different pixels takes 0.8 s. The driver sends at most one frame time (100 ms) of commands each frame and sends the rest in the next frames.
+A frame of 24 different pixels takes about 0.8 s. In each frame the driver fills the link for at most one frame time (100 ms), and sends the rest in the next frames.
 
 ---
 [← Prev](faces.md) · [Home](index.md) · [Next →](firmware.md)
