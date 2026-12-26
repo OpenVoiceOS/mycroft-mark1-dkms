@@ -28,7 +28,7 @@ The column "Thalovant" is for version 1.5 and later. Version 1.4.3 has the stock
 | Answer to each command | echo `Command: <cmd>` | `ok <n>` after `system.echo=0` | quiet answers |
 | Longest line | 63 characters | 95 characters | `mouth_text` limit |
 | Time that the driver allows to change all eye pixels | 45 ms | 2 ms | link budget |
-| `eyes.pulse=<rgb>,<ms>` | no | yes | `pulse`, `breathe` |
+| `eyes.pulse=<rgb>,<ms>` | no | yes | `pulse`, `breathe`. The firmware limits the period to 10000 ms |
 | `eyes.flash=<rgb>,<ms>` | no | yes | `strobe` (half the period lit) |
 | `eyes.fade=<ms>` | no | 1.6 | a `solid` colour change fades over `pattern_period_ms` / 10, at most 2000 ms |
 | `mouth.level=1..16` | no | yes | follows `pattern_brightness` |

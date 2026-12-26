@@ -1,7 +1,7 @@
 # Attributes
 <!-- agent-hint
 covers: each sysfs attribute, input event and module parameter of the faceplate driver
-source: driver/mark1-faceplate.c (mk1_attrs, mk1_keys, module_param, eyes_store, mk1_line, mk1_keepalive)
+source: driver/mark1-faceplate.c (mk1_attrs, mk1_keys, module_param, eyes_store, mk1_line, mk1_keepalive); MycroftAI/enclosure-mark1 at 8f4dd29 (src/enclosure.ino loop, MycroftEyes::timedSpin)
 generated: no
 verify: python3 docs/check_examples.py
 see: animations.md
@@ -53,7 +53,7 @@ The stock firmware applies its own brightness on top, 30 of 255 at start.
 | `look`, `unlook` with side `l`, `r`, `u`, `d` or `c` | a firmware animation | `solid` |
 | `fill N`, N 0 to 23 | pixels 0 to N lit, the others dark; 23 opens the eyes | `off` |
 | `volume N`, N 0 to 11 | pixels 0 to N of each eye lit, the others dark. If the firmware eyes are open, as after `blink`, `widen`, `unlook` or `fill 23`, the firmware lights all pixels again after 3 s. If not, as after a pattern that the driver renders, the ring stays | `off` |
-| `spin`, `spin MS` | the firmware spin, without end or for MS ms (1 to 600000) and then dark | `off` |
+| `spin`, `spin MS` | `spin` spins without end only while the mouth is reset, as after a write of `reset` to `mouth`. When the firmware draws anything else on the mouth, it ends this spin and opens the eyes. `spin MS` spins for MS ms, and then the eyes go dark. The driver takes 1 to 600000. The firmware keeps the time in 16 bits. Use 32767 or less | `off` |
 
 For `blink`, `narrow` and `widen`, the side is `b` when you do not give it. Give `look` and `unlook` a side. Without one the driver sends `b`, and the stock firmware has no direction for `b` in these two commands.
 

@@ -7,7 +7,7 @@ verify: python3 docs/check_examples.py
 see: firmware.md
 -->
 
-The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands of the stock firmware and the time that each one takes on the link.
+The driver speaks the serial protocol of the Mark 1 Arduino firmware. This page lists the commands of the stock firmware and how to calculate the time that each one takes on the link.
 
 The file names and line numbers in this page are from [MycroftAI/enclosure-mark1](https://github.com/MycroftAI/enclosure-mark1) at commit 8f4dd29 (firmware 1.4.2).
 
@@ -26,7 +26,7 @@ The file names and line numbers in this page are from [MycroftAI/enclosure-mark1
 | `eyes.color=N` | N = 0xRRGGBB as a decimal number; all pixels, also the animation colour | `lib/EyesProcessor/EyesProcessor.cpp:38-40` |
 | `eyes.set=I,N` | pixel I (0-23) to colour N; stops animations | `EyesProcessor.cpp:56-72`, `lib/MycroftEyes/MycroftEyes.cpp:68-76` |
 | `eyes.fill=N`, `eyes.level=N`, `eyes.volume=N` | fill, brightness, volume ring | `EyesProcessor.cpp:41-49` |
-| `eyes.spin`, `eyes.spin=MS` | spin forever, or for MS ms | `EyesProcessor.cpp:50-51, 85` |
+| `eyes.spin`, `eyes.spin=MS` | spin until a `mouth.` command draws on the mouth, or for MS ms (at most 32767) and then dark | `EyesProcessor.cpp:50-51, 85`, `src/enclosure.ino:269-271`, `lib/MycroftEyes/MycroftEyes.h:43` |
 | `eyes.on`, `eyes.off`, `eyes.reset` | | `EyesProcessor.cpp:52-55, 73` |
 | `eyes.blink=S`, `narrow`, `widen`, `look`, `unlook` | S in `l r b u d c` | `EyesProcessor.cpp:75-118` |
 | `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:27-36` |
@@ -35,6 +35,8 @@ The file names and line numbers in this page are from [MycroftAI/enclosure-mark1
 | `mouth.viseme=N` | mouth shape 0-6 | `MouthProcessor.cpp:43-45` |
 | `system.version` | replies `Mycroft Mark 1 v1.4.2` | `lib/ArduinoProcessor/ArduinoProcessor.cpp:37-38` |
 | `system.reset`, `mute`, `unmute`, `blink=N` | | `ArduinoProcessor.cpp:29-36` |
+| `weather.display=T,IMAGE` | temperature T with an icon | `lib/WeatherProcessor/WeatherProcessor.cpp:27` |
+| `test.begin` | starts the hardware test, which waits for the knob | `lib/HardwareTestProcessor/HardwareTestProcessor.cpp:30`, `lib/HardwareTester/HardwareTester.cpp:94-115` |
 
 `mouth.smile` is in `protocols.txt:29` but the firmware does not implement it (`MouthProcessor.cpp` has no `smile` case). The bare `version` command of `protocols.txt` matches no processor; the host sends `system.version`.
 
@@ -49,6 +51,7 @@ Pixels 0-11 are one eye and 12-23 the other (`MycroftEyes.cpp:102-121`). The fir
 | `volume.up`, `volume.down` | encoder step | `src/enclosure.ino:92-97` |
 | `update`, then a number on its own line | brightness change | `MycroftEyes.cpp:170-175` |
 | `unit.reboot`, `unit.setwifi`, `unit.shutdown`, `mycroft.mark1.demo`, `unit.enable-ssh`, `unit.disable-ssh`, `unit.factory-reset` | menu items | `lib/MycroftMenu/MycroftMenu.cpp:145-204` |
+| `system.test.begin`, `mic.test`, `system.test.end` | hardware test | `lib/HardwareTester/HardwareTester.cpp:97-114` |
 
 ## Link budget
 

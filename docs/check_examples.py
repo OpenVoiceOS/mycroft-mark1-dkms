@@ -156,6 +156,8 @@ low = number(r"#define MOUTH_PERIOD_MIN_MS\s+(\d+)", drv)
 high = number(r"#define MOUTH_PERIOD_MAX_MS\s+(\d+)", drv)
 has("patterns.md", "mouth period range", pat, f"{low} to {high}")
 has("patterns.md", "icon string limit", pat, f"at most {cmd_max - 1} characters")
+spin_max = number(r"!n \|\| n > (\d+)", drv)
+has("patterns.md", "spin time limit", pat, f"1 to {spin_max}")
 has("patterns.md", "text limits", pat,
     f"It is {fw['stock'][0] - text_prefix} characters on the stock firmware and on thalovant 1.4.3, "
     f"and {fw['thalovant_15'][0] - text_prefix} on thalovant 1.5 and later.")
