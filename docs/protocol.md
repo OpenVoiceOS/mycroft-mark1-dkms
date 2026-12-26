@@ -26,7 +26,7 @@ The file names and line numbers in this page are from [MycroftAI/enclosure-mark1
 | `eyes.color=N` | N = 0xRRGGBB as a decimal number; all pixels, also the animation colour | `lib/EyesProcessor/EyesProcessor.cpp:38-40` |
 | `eyes.set=I,N` | pixel I (0-23) to colour N; stops animations | `EyesProcessor.cpp:56-72`, `lib/MycroftEyes/MycroftEyes.cpp:68-76` |
 | `eyes.fill=N`, `eyes.level=N`, `eyes.volume=N` | fill, brightness, volume ring | `EyesProcessor.cpp:41-49` |
-| `eyes.spin`, `eyes.spin=MS` | spin until a `mouth.` command draws on the mouth, or for MS ms (at most 32767) and then dark | `EyesProcessor.cpp:50-51, 85`, `src/enclosure.ino:269-271`, `lib/MycroftEyes/MycroftEyes.h:43` |
+| `eyes.spin`, `eyes.spin=MS` | spin while the mouth is reset, or for MS ms (at most 32767) and then dark | `EyesProcessor.cpp:50-51, 85`, `src/enclosure.ino:269-271`, `lib/MycroftEyes/MycroftEyes.h:43` |
 | `eyes.on`, `eyes.off`, `eyes.reset` | | `EyesProcessor.cpp:52-55, 73` |
 | `eyes.blink=S`, `narrow`, `widen`, `look`, `unlook` | S in `l r b u d c` | `EyesProcessor.cpp:75-118` |
 | `mouth.reset`, `talk`, `faketalk`, `listen`, `think` | | `lib/MouthProcessor/MouthProcessor.cpp:27-36` |
@@ -62,7 +62,7 @@ At 9600 baud 8N1 the link carries 960 bytes each second in each direction. The e
 | `eyes.color=16711680` | 19 | 31 ms + 45 ms | 13 each second |
 | `eyes.set=23,16711680` | 20 | 32 ms + 2 ms | 29 each second |
 
-A frame of 24 different pixels takes about 0.8 s. In each frame the driver fills the link for at most one frame time (100 ms), and sends the rest in the next frames.
+A frame of 24 different pixels takes about 0.8 s. In each frame the driver fills the link for at most one frame time (100 ms). A moving pattern sends the rest in the next frames. The pattern `level` has one frame for each write, see [patterns.md](patterns.md).
 
 ---
 [← Prev](faces.md) · [Home](index.md) · [Next →](firmware.md)

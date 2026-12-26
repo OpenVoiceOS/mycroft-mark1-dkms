@@ -37,11 +37,11 @@ The directory is `/sys/bus/serial/drivers/mark1-faceplate/serialN-0`. N depends 
 | `pixel` | read, write | write `<index> <RRGGBB>`, index 0 to 23. A read gives the 24 pixels |
 | `eyes` | read, write | a firmware eye command, see below. A read gives the last command that the driver sent through this attribute |
 
-A write to `pixel` sets the pattern to `off`, and the other pixels keep their colour. After a firmware animation, the driver first turns all the eyes off.
+A write to `pixel` sets the pattern to `off`. The other pixels keep their colour when the driver rendered them. When the firmware drew the eyes, the driver first turns all the eyes off. This is the case after a write to `eyes`, after a `raw` line that starts with `eyes.`, and after a pattern that the firmware draws, for example `solid` on the thalovant firmware 1.6 or later.
 
 The driver renders one ring of 12 pixels, and both eyes show it: pixel i and pixel i + 12 get the same colour. Pixels 0 to 11 are the firmware side `r`, and pixels 12 to 23 are the side `l`.
 
-The driver renders a frame each 100 ms. When all pixels have the same colour, it sends one `eyes.color` command. If not, it sends `eyes.set` for each changed pixel, as many as the link carries in 100 ms. The next frame sends the rest. See [protocol.md](protocol.md). With the thalovant firmware, the firmware draws some patterns itself, see [firmware.md](firmware.md).
+The driver renders a moving pattern each 100 ms. It renders `off`, `solid` and `level` one time for each write. When all pixels have the same colour, it sends one `eyes.color` command. If not, it sends `eyes.set` for each changed pixel, as many as the link carries in 100 ms. For a moving pattern, the next frame sends the rest. `level` has no next frame, so one write can leave the ring incomplete: about 3 pixels change for each write on the stock firmware. Write `level` to `pattern` again until `frame` shows the full ring. See [protocol.md](protocol.md). With the thalovant firmware, the firmware draws some patterns itself, see [firmware.md](firmware.md).
 
 The stock firmware applies its own brightness on top, 30 of 255 at start.
 
@@ -85,7 +85,7 @@ With the thalovant firmware 1.6 or later, two more attributes exist:
 
 | Attribute | Access | Values |
 | :--- | :--- | :--- |
-| `mouth_lips` | read, write | `<width>,<height>`: 2 to 32 LEDs wide, 0 (closed) to 6 rows open |
+| `mouth_lips` | read, write | `<width>,<height>`: 2 to 32 LEDs wide, 0 (closed) to 6 rows open. The firmware draws no lips while it shows text, an icon or a frame of an animation: write `reset` to `mouth` first |
 | `mouth_speed` | read, write | 40 to 400 ms for scrolling text to move one LED |
 
 ## Status and events
